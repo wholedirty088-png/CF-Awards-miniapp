@@ -455,5 +455,46 @@ if(tg){
   tg.expand();
 }
 </script>
-</body>
+</body> 
+<div id="supabase-status" style="margin:20px;padding:16px;border-radius:12px;background:#19232d;color:#D7DCE0;font-family:Arial">
+  Подключение к базе данных...
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async () => {
+  const box = document.getElementById('supabase-status');
+
+  const SUPABASE_URL = 'https://opadocyyvevdfyxjautx.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_Sd17Tig1trtbx-mA9_GALg_JQcVS3AF';
+
+  try {
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const { data, error } = await db
+      .from('nominations')
+      .select('id,title,sort_order')
+      .order('sort_order');
+
+    if (error) throw error;
+
+    box.innerHTML = `
+      <h3 style="color:#D99B32">CF AWARDS DATABASE</h3>
+      <p>Подключение успешно!</p>
+      <p>Номинаций загружено: ${data.length}</p>
+      <div>
+        ${data.map(n => `<p>${n.sort_order}. ${n.title}</p>`).join('')}
+      </div>
+    `;
+  } catch (e) {
+    box.innerHTML = `
+      <p style="color:#ff7777">Ошибка подключения</p>
+      <p>${e.message}</p>
+    `;
+  }
+})();
+</script>
 </html>
