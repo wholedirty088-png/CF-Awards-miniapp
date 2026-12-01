@@ -1,1 +1,459 @@
 
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111820">
+<title>CF AWARDS 2026</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root {
+  --bg: #10161d;
+  --panel: #19232d;
+  --panel2: #202e3a;
+  --gold: #d99b32;
+  --gold2: #f0bc58;
+  --text: #e7e9ec;
+  --muted: #8c9ba8;
+  --line: #2a3946;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial, sans-serif;
+  min-height:100vh;
+}
+button { font:inherit; }
+.page {
+  max-width:760px;
+  margin:auto;
+  padding:22px 18px 110px;
+}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 0 30px;
+}
+.logo {
+  font-weight:900;
+  font-size:19px;
+  letter-spacing:3px;
+}
+.logo span { color:var(--gold); }
+.badge {
+  border:1px solid var(--line);
+  padding:8px 12px;
+  border-radius:20px;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
+}
+.hero {
+  position:relative;
+  overflow:hidden;
+  padding:34px 25px;
+  border:1px solid #354554;
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 90% 10%, rgba(217,155,50,.22), transparent 55%),
+    linear-gradient(145deg,#243542,#141d25 75%);
+}
+.hero:after {
+  content:"CF";
+  position:absolute;
+  right:-10px;
+  bottom:-50px;
+  font-size:180px;
+  font-weight:900;
+  color:rgba(255,255,255,.025);
+  pointer-events:none;
+}
+.eyebrow {
+  color:var(--gold2);
+  font-size:11px;
+  letter-spacing:4px;
+  margin-bottom:22px;
+}
+.hero h1 {
+  font-size:clamp(42px,11vw,74px);
+  line-height:.94;
+  font-weight:900;
+  letter-spacing:-3px;
+}
+.hero h1 span { color:var(--gold); }
+.hero p {
+  margin-top:20px;
+  color:#aab7c2;
+  line-height:1.6;
+  font-size:14px;
+}
+.primary {
+  margin-top:28px;
+  display:inline-flex;
+  border:0;
+  border-radius:10px;
+  background:var(--gold);
+  color:#10161d;
+  padding:15px 20px;
+  font-weight:800;
+  cursor:pointer;
+}
+.primary:hover { background:var(--gold2); }
+.section {
+  margin-top:35px;
+}
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px;
+}
+.section-heading h2 {
+  font-size:20px;
+}
+.section-heading small {
+  color:var(--muted);
+}
+.info-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.info-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:18px;
+  border-radius:14px;
+}
+.info-card .number {
+  color:var(--gold);
+  font-size:22px;
+  font-weight:900;
+}
+.info-card h3 {
+  font-size:14px;
+  margin-top:10px;
+}
+.info-card p {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+  line-height:1.5;
+}
+.nomination-list {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.nomination {
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:15px;
+  overflow:hidden;
+}
+.nom-header {
+  padding:18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  gap:12px;
+}
+.nom-header h3 {
+  font-size:15px;
+}
+.nom-header span {
+  color:var(--gold);
+  font-size:20px;
+}
+.nom-details {
+  display:none;
+  padding:0 16px 16px;
+}
+.nomination.open .nom-details { display:block; }
+.candidate {
+  padding:14px;
+  margin-top:9px;
+  background:var(--panel2);
+  border:1px solid transparent;
+  border-radius:11px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  cursor:pointer;
+  transition:.15s;
+}
+.candidate:hover { border-color:#465969; }
+.candidate.selected {
+  border-color:var(--gold);
+  background:#293746;
+}
+.candidate-name {
+  font-size:14px;
+  font-weight:700;
+}
+.candidate-check {
+  color:var(--gold);
+  display:none;
+}
+.candidate.selected .candidate-check { display:block; }
+.vote-note {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-top:15px;
+}
+.section-screen { display:none; }
+.section-screen.active { display:block; }
+#home.active { display:block; }
+.bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(16,22,29,.97);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(15px);
+  display:flex;
+  justify-content:center;
+  padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+  z-index:20;
+}
+.nav-inner {
+  width:100%;
+  max-width:700px;
+  display:flex;
+  justify-content:space-around;
+}
+.nav-btn {
+  background:none;
+  border:0;
+  color:var(--muted);
+  font-size:11px;
+  padding:10px 12px;
+  cursor:pointer;
+}
+.nav-btn.active { color:var(--gold); }
+.nav-btn div {
+  font-size:19px;
+  margin-bottom:5px;
+}
+.empty {
+  color:var(--muted);
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:20px;
+  line-height:1.6;
+  font-size:13px;
+}
+.footer {
+  margin-top:40px;
+  text-align:center;
+  font-size:10px;
+  letter-spacing:3px;
+  color:#647482;
+}
+@media(min-width:600px) {
+  .hero { padding:50px 38px; }
+  .nom-header h3 { font-size:17px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="logo">ESPORTS <span>CF</span></div>
+  <div class="badge">AWARDS 2026</div>
+</header>
+
+<section class="section-screen active" id="home">
+  <div class="hero">
+    <div class="eyebrow">COMMUNITY AWARDS · 2026</div>
+    <h1>CF <span>AWARDS</span></h1>
+    <p>
+      THE COMMUNITY.<br>
+      THE MOMENTS. THE LEGACY.<br><br>
+      Люди. Моменты. История.
+    </p>
+    <button class="primary" onclick="showScreen('nominations')">
+      Открыть номинации →
+    </button>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">
+      <h2>Премия сообщества</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="number">10</div>
+        <h3>Номинаций</h3>
+        <p>Десять категорий, определяющих год.</p>
+      </div>
+      <div class="info-card">
+        <div class="number">2026</div>
+        <h3>Год истории</h3>
+        <p>Вспоминаем события сообщества.</p>
+      </div>
+      <div class="info-card">
+        <div class="number">CF</div>
+        <h3>Сообщество</h3>
+        <p>Премия, созданная для сообщества.</p>
+      </div>
+      <div class="info-card">
+        <div class="number">∞</div>
+        <h3>Моменты</h3>
+        <p>То, что останется в истории.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-heading">
+      <h2>О премии</h2>
+    </div>
+    <div class="info-card">
+      <p style="line-height:1.8;color:var(--text)">
+        CF AWARDS — ежегодная премия сообщества CounterFlame.
+        Здесь отмечаются люди, проекты, команды и события,
+        которые стали частью истории сообщества.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section-screen" id="nominations">
+  <div class="section-heading">
+    <h2>Номинации</h2>
+    <small>2026</small>
+  </div>
+  <div class="nomination-list" id="nominationList"></div>
+  <p class="vote-note">
+    Выбор кандидатов здесь пока демонстрационный.
+    Голоса не отправляются на сервер.
+  </p>
+</section>
+
+<section class="section-screen" id="results">
+  <div class="section-heading">
+    <h2>Результаты</h2>
+  </div>
+  <div class="empty">
+    Результаты CF AWARDS будут опубликованы после завершения голосования.
+  </div>
+</section>
+
+<section class="section-screen" id="about">
+  <div class="section-heading">
+    <h2>О CF AWARDS</h2>
+  </div>
+  <div class="info-card">
+    <p style="line-height:1.8;color:var(--text)">
+      CF AWARDS — награждение, посвящённое событиям,
+      людям и достижениям сообщества CounterFlame.
+      <br><br>
+      Это возможность вспомнить год, отметить вклад участников
+      и определить самые значимые события голосованием сообщества.
+    </p>
+  </div>
+  <div class="footer">ESPORTS CF · 2026</div>
+</section>
+
+<div class="footer">ESPORTS CF · AWARDS</div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showScreen('home',this)">
+      <div>⌂</div>Главная
+    </button>
+    <button class="nav-btn" onclick="showScreen('nominations',this)">
+      <div>▤</div>Номинации
+    </button>
+    <button class="nav-btn" onclick="showScreen('results',this)">
+      <div>◈</div>Результаты
+    </button>
+    <button class="nav-btn" onclick="showScreen('about',this)">
+      <div>ⓘ</div>О премии
+    </button>
+  </div>
+</nav>
+
+<script>
+const nominations = [
+  {name:"Проект года",candidates:["CF Faceit","Esports CF","HLTV","EPL League"]},
+  {name:"Обновление года",candidates:["1.5","1.4.1","1.4","1.3"]},
+  {name:"Тиктокер года",candidates:["Chaser","Aoki SEM TV","ytKonos","mrbazer"]},
+  {name:"Стример года",candidates:["HARRISON_TUT","whyhayten","ynchik","Aoki sem TV"]},
+  {name:"Момент года",candidates:["mafioznik играл в CounterFlame на стриме","BreeL записал видео про CounterFlame","Пуш рейтинга Liver'а на стриме в TikTok","Веля смотрел обзор CounterFlame на стриме"]},
+  {name:"Ютубер года",candidates:["IDZE","CHERNOGRAD","DISMAN","BATO"]},
+  {name:"Талант года",candidates:["SypHo","IDZE","whyhayten","9emanSekkers"]},
+  {name:"Команда года",candidates:["Project X","Imperial","Trailost","Team Spirit"]},
+  {name:"Провал года",candidates:["DOCF","Greendrop","Наплыв читеров","WORLDS TOURNAMENT"]},
+  {name:"Турнир года",candidates:["Flame Masters Cup 2026","CounterFlame Major 2026","EPL FAST CUP","EPL First Event"]}
+];
+
+const selections = {};
+const list = document.getElementById("nominationList");
+
+nominations.forEach((nom,index)=>{
+  const box=document.createElement("div");
+  box.className="nomination";
+  const header=document.createElement("div");
+  header.className="nom-header";
+  header.innerHTML=`<h3>${index+1}. ${nom.name}</h3><span>+</span>`;
+  header.onclick=()=>{
+    box.classList.toggle("open");
+    header.querySelector("span").textContent=box.classList.contains("open")?"−":"+";
+  };
+
+  const details=document.createElement("div");
+  details.className="nom-details";
+
+  nom.candidates.forEach((candidate)=>{
+    const card=document.createElement("div");
+    card.className="candidate";
+    card.innerHTML=`<span class="candidate-name"></span><span class="candidate-check">✓</span>`;
+    card.querySelector(".candidate-name").textContent=candidate;
+    card.onclick=()=>{
+      selections[index]=candidate;
+      details.querySelectorAll(".candidate").forEach(c=>c.classList.remove("selected"));
+      card.classList.add("selected");
+    };
+    details.appendChild(card);
+  });
+
+  box.appendChild(header);
+  box.appendChild(details);
+  list.appendChild(box);
+});
+
+function showScreen(screen,button){
+  document.querySelectorAll(".section-screen").forEach(el=>el.classList.remove("active"));
+  document.getElementById(screen).classList.add("active");
+
+  document.querySelectorAll(".nav-btn").forEach(el=>el.classList.remove("active"));
+  if(button)button.classList.add("active");
+
+  const navButtons=document.querySelectorAll(".nav-btn");
+  const map={home:0,nominations:1,results:2,about:3};
+  navButtons[map[screen]].classList.add("active");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+const tg=window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+}
+</script>
+</body>
+</html>
