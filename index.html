@@ -4,709 +4,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101318">
 <title>CF AWARDS 2026</title>
-
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #101318;
-  color: #fff;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.app {
-  max-width: 600px;
-  margin: auto;
-  padding: 20px;
-  padding-bottom: 110px;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
-}
-
-.logo {
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.logo span {
-  color: #f59e0b;
-}
-
-.badge {
-  background: #272c35;
-  padding: 8px 12px;
-  border-radius: 8px;
-  color: #f59e0b;
-  font-size: 12px;
-}
-
-.hero {
-  background: linear-gradient(145deg, #242a34, #14171c);
-  border: 1px solid #343b46;
-  border-radius: 20px;
-  padding: 26px;
-  margin-bottom: 22px;
-}
-
-.hero h1 {
-  font-size: 38px;
-  margin: 0 0 10px;
-  line-height: 1.1;
-}
-
-.hero h1 span {
-  color: #f59e0b;
-}
-
-.hero p {
-  color: #aab1bc;
-  line-height: 1.5;
-}
-
-.main-button {
-  background: #f59e0b;
-  color: #111318;
-  font-weight: 900;
-  border: none;
-  border-radius: 12px;
-  padding: 16px;
-  width: 100%;
-  font-size: 16px;
-  margin-top: 20px;
-}
-
-.main-button:disabled {
-  opacity: .5;
-}
-
-.secondary-button {
-  background: #272c35;
-  color: white;
-  border: 1px solid #3b424d;
-  border-radius: 12px;
-  padding: 14px;
-  width: 100%;
-  margin-top: 12px;
-}
-
-.progress-info {
-  display: flex;
-  justify-content: space-between;
-  color: #aab1bc;
-  font-size: 13px;
-  margin-bottom: 10px;
-}
-
-.progress-bar {
-  height: 6px;
-  background: #282d35;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-bottom: 25px;
-}
-
-.progress-fill {
-  height: 100%;
-  background: #f59e0b;
-  transition: width .3s;
-}
-
-.card {
-  background: #1b2027;
-  border: 1px solid #343b46;
-  border-radius: 20px;
-  padding: 24px;
-  min-height: 360px;
-}
-
-.nomination-number {
-  color: #f59e0b;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 15px;
-}
-
-.nomination-title {
-  font-size: 29px;
-  font-weight: 900;
-  margin-bottom: 25px;
-}
-
-.candidates {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.candidate {
-  background: #272d35;
-  border: 1px solid #3b424d;
-  color: white;
-  padding: 17px;
-  border-radius: 12px;
-  text-align: left;
-  font-size: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  transition: .15s;
-}
-
-.candidate.selected {
-  border: 1px solid #f59e0b;
-  background: #3a3020;
-  color: #ffc45b;
-}
-
-.candidate .check {
-  display: none;
-  color: #f59e0b;
-}
-
-.candidate.selected .check {
-  display: block;
-}
-
-.navigation {
-  display: flex;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.navigation button {
-  flex: 1;
-  background: #272c35;
-  color: white;
-  border: 1px solid #3b424d;
-  border-radius: 12px;
-  padding: 14px;
-}
-
-.navigation button:disabled {
-  opacity: .3;
-}
-
-.confirm-button {
-  background: #f59e0b;
-  color: #111318;
-  border: none;
-  border-radius: 12px;
-  padding: 15px;
-  width: 100%;
-  font-weight: 900;
-  margin-top: 20px;
-}
-
-.confirm-button:disabled {
-  opacity: .4;
-}
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #171b21;
-  border-top: 1px solid #303640;
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding: 12px 10px;
-  z-index: 10;
-}
-
-.bottom-nav button {
-  flex: 1;
-  max-width: 150px;
-  background: transparent;
-  border: none;
-  color: #89919d;
-  padding: 12px 5px;
-  font-size: 12px;
-}
-
-.bottom-nav button.active {
-  color: #f59e0b;
-}
-
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
-
-.notice {
-  color: #aab1bc;
-  font-size: 13px;
-  text-align: center;
-  line-height: 1.5;
-  margin-top: 15px;
-}
-
-.status {
-  font-size: 12px;
-  color: #aab1bc;
-  text-align: center;
-  margin-top: 12px;
-}
-
-.success {
-  color: #55c98b;
-}
-
-.error {
-  color: #ff6b6b;
-}
-
-@media (max-width: 380px) {
-  .hero h1 {
-    font-size: 32px;
-  }
-
-  .nomination-title {
-    font-size: 25px;
-  }
-
-  .app {
-    padding: 15px;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101318;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:600px;margin:auto;padding:20px;padding-bottom:110px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}
+.logo span,.hero h1 span{color:#f59e0b}
+.badge{background:#272c35;padding:8px 12px;border-radius:8px;color:#f59e0b;font-size:12px}
+.hero{background:linear-gradient(145deg,#242a34,#14171c);border:1px solid #343b46;border-radius:20px;padding:26px;margin-bottom:22px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.1}
+.hero p{color:#aab1bc;line-height:1.5}
+.main-button{background:#f59e0b;color:#111318;font-weight:900;border:0;border-radius:12px;padding:16px;width:100%;font-size:16px;margin-top:20px}
+.progress-info{display:flex;justify-content:space-between;color:#aab1bc;font-size:13px;margin-bottom:10px}
+.progress-bar{height:6px;background:#282d35;border-radius:10px;overflow:hidden;margin-bottom:25px}
+.progress-fill{height:100%;background:#f59e0b;transition:width .3s}
+.card{background:#1b2027;border:1px solid #343b46;border-radius:20px;padding:24px;min-height:300px}
+.nomination-number{color:#f59e0b;font-size:12px;font-weight:800;letter-spacing:2px;margin-bottom:15px}
+.nomination-title{font-size:29px;font-weight:900;margin-bottom:25px}
+.candidates{display:flex;flex-direction:column;gap:12px}
+.candidate{background:#272d35;border:1px solid #3b424d;color:white;padding:17px;border-radius:12px;text-align:left;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:.15s}
+.candidate.selected{border:1px solid #f59e0b;background:#3a3020;color:#ffc45b}
+.check{display:none;color:#f59e0b}
+.candidate.selected .check{display:block}
+.navigation{display:flex;gap:12px;margin-top:20px}
+.navigation button{flex:1;background:#272c35;color:white;border:1px solid #3b424d;border-radius:12px;padding:14px}
+.confirm-button{background:#f59e0b;color:#111318;border:0;border-radius:12px;padding:15px;width:100%;font-weight:900;margin-top:20px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#171b21;border-top:1px solid #303640;display:flex;justify-content:center;gap:5px;padding:12px 10px;z-index:10}
+.bottom-nav button{flex:1;max-width:150px;background:transparent;border:0;color:#89919d;padding:12px 5px;font-size:12px}
+.bottom-nav button.active{color:#f59e0b}
+.page{display:none}.page.active{display:block}
+.notice,.status{color:#aab1bc;font-size:13px;text-align:center;line-height:1.5;margin-top:15px}
+.status{margin-top:12px}.success{color:#55c98b}.error{color:#ff6b6b}
+@media(max-width:380px){.hero h1{font-size:32px}.nomination-title{font-size:25px}.app{padding:15px}}
 </style>
 </head>
-
 <body>
-
 <div class="app">
-
-<header class="header">
-  <div class="logo">CF <span>AWARDS</span></div>
-  <div class="badge">2026</div>
-</header>
-
-<!-- HOME -->
+<header class="header"><div class="logo">CF <span>AWARDS</span></div><div class="badge">2026</div></header>
 
 <section class="page active" id="home">
-
-  <div class="hero">
-    <h1>CF <span>AWARDS</span><br>2026</h1>
-    <p>
-      Главная премия сообщества CounterFlame.
-      Выбери лучших в каждой номинации.
-    </p>
-
-    <button class="main-button" onclick="openPage('voting')">
-      НАЧАТЬ ГОЛОСОВАНИЕ
-    </button>
-  </div>
-
-  <div class="card">
-    <div class="nomination-number">COMMUNITY EVENT</div>
-    <div class="nomination-title">Лучшие за 2026 год</div>
-    <p style="color:#aab1bc;line-height:1.6">
-      10 номинаций. Твой голос определяет победителей.
-    </p>
-  </div>
-
+<div class="hero">
+<h1>CF <span>AWARDS</span><br>2026</h1>
+<p>Главная премия сообщества CounterFlame. Выбери лучших в каждой номинации.</p>
+<button class="main-button" onclick="openPage('voting')">НАЧАТЬ ГОЛОСОВАНИЕ</button>
+</div>
+<div class="card">
+<div class="nomination-number">COMMUNITY EVENT</div>
+<div class="nomination-title">Лучшие за 2026 год</div>
+<p style="color:#aab1bc;line-height:1.6">10 номинаций. Твой голос определяет победителей.</p>
+</div>
 </section>
-
-<!-- VOTING -->
 
 <section class="page" id="voting">
-
-  <div class="progress-info">
-    <span id="counter">1 / 10</span>
-    <span id="progressText">0 выбрано</span>
-  </div>
-
-  <div class="progress-bar">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
-
-  <div class="card" id="nominationCard">
-
-    <div class="nomination-number" id="nomNumber"></div>
-
-    <div class="nomination-title" id="nomTitle"></div>
-
-    <div class="candidates" id="candidates"></div>
-
-  </div>
-
-  <div class="navigation">
-    <button id="prevBtn" onclick="changeNomination(-1)">
-      ← Назад
-    </button>
-
-    <button id="nextBtn" onclick="changeNomination(1)">
-      Далее →
-    </button>
-  </div>
-
-  <button class="confirm-button" id="confirmBtn" onclick="submitVote()">
-    ПОДТВЕРДИТЬ ГОЛОС
-  </button>
-
-  <div class="notice">
-    После подтверждения изменить голос будет невозможно.
-  </div>
-
-  <div class="status" id="voteStatus"></div>
-
+<div class="progress-info"><span id="counter">Загрузка...</span><span id="progressText">0 выбрано</span></div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="card" id="nominationCard">
+<div class="nomination-number" id="nomNumber"></div>
+<div class="nomination-title" id="nomTitle">Загружаем номинации...</div>
+<div class="candidates" id="candidates"></div>
+</div>
+<div class="navigation">
+<button id="prevBtn" onclick="changeNomination(-1)">← Назад</button>
+<button id="nextBtn" onclick="changeNomination(1)">Далее →</button>
+</div>
+<button class="confirm-button" id="confirmBtn" onclick="submitVote()" disabled>ПОДТВЕРДИТЬ ГОЛОС</button>
+<div class="notice">После подтверждения изменить голос будет невозможно.</div>
+<div class="status" id="voteStatus"></div>
 </section>
-
-<!-- RESULTS -->
 
 <section class="page" id="results">
-
-  <div class="hero">
-    <h1>РЕЗУЛЬТАТЫ</h1>
-    <p>Результаты голосования будут опубликованы после завершения CF AWARDS 2026.</p>
-  </div>
-
+<div class="hero"><h1>РЕЗУЛЬТАТЫ</h1><p>Результаты голосования будут опубликованы после завершения CF AWARDS 2026.</p></div>
 </section>
-
-<!-- ABOUT -->
 
 <section class="page" id="about">
-
-  <div class="hero">
-    <h1>О <span>AWARDS</span></h1>
-    <p>
-      CF AWARDS — ежегодная премия сообщества CounterFlame.
-      Участники сообщества выбирают лучших представителей,
-      события и проекты года.
-    </p>
-  </div>
-
+<div class="hero"><h1>О <span>AWARDS</span></h1><p>CF AWARDS — ежегодная премия сообщества CounterFlame. Участники сообщества выбирают лучших представителей, события и проекты года.</p></div>
 </section>
-
 </div>
 
-<!-- BOTTOM NAV -->
-
 <nav class="bottom-nav">
-  <button class="active" onclick="openPage('home')">Главная</button>
-  <button onclick="openPage('voting')">Голосование</button>
-  <button onclick="openPage('results')">Результаты</button>
-  <button onclick="openPage('about')">О проекте</button>
+<button class="active" onclick="openPage('home')">Главная</button>
+<button onclick="openPage('voting')">Голосование</button>
+<button onclick="openPage('results')">Результаты</button>
+<button onclick="openPage('about')">О проекте</button>
 </nav>
 
 <script>
-
-// SUPABASE
-
 const SUPABASE_URL = "https://opadocyyvevdfyxjautx.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_Sd17Tig1trtbx-mA9_GGALg_JQcVS3AF";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-// Вставь сюда свой точный publishable key.
-// Если ключ выше отличается от твоего, замени его.
+let nominations=[];
+let current=0;
+let selections={};
+let submitted=new Set();
+let loading=false;
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-// TELEGRAM
-
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-
-const telegramUser = tg.initDataUnsafe?.user;
-
-// NOMINATIONS
-
-const nominations = [
-{
-title:"Проект года",
-candidates:["CF Faceit","Esports CF","HLTV","EPL League"]
-},
-{
-title:"Обновление года",
-candidates:["1.5","1.4.1","1.4","1.3"]
-},
-{
-title:"Тиктокер года",
-candidates:["Chaser","Aoki SEM TV","ytKonos","mrbazer"]
-},
-{
-title:"Стример года",
-candidates:["HARRISON_TUT","whyhayten","ynchik","Aoki SEM TV"]
-},
-{
-title:"Момент года",
-candidates:[
-"mafioznik играл в CounterFlame на стриме",
-"BreeL записал видео про CounterFlame",
-"Пуш рейтинга Liver'а на стриме в TikTok",
-"Веля смотрел обзор CounterFlame на стриме"
-]
-},
-{
-title:"Ютубер года",
-candidates:["IDZE","CHERNOGRAD","DISMAN","BATO"]
-},
-{
-title:"Талант года",
-candidates:["SypHo","IDZE","whyhayten","9emanSekkers"]
-},
-{
-title:"Команда года",
-candidates:["Project X","Imperial","Trailost","Team Spirit"]
-},
-{
-title:"Провал года",
-candidates:["DOCF","Greendrop","Наплыв читеров","WORLDS TOURNAMENT"]
-},
-{
-title:"Турнир года",
-candidates:[
-"Flame Masters Cup 2026",
-"CounterFlame Major 2026",
-"EPL FAST CUP",
-"EPL First Event"
-]
-}
-];
-
-// STATE
-
-let current = 0;
-let selections = {};
-let submitted = new Set();
-
-// PAGE NAVIGATION
-
-function openPage(id) {
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.remove("active");
-  });
-
-  document.getElementById(id).classList.add("active");
-
-  document.querySelectorAll(".bottom-nav button").forEach(b => {
-    b.classList.remove("active");
-  });
-
-  const buttons = document.querySelectorAll(".bottom-nav button");
-
-  const map = {
-    home:0,
-    voting:1,
-    results:2,
-    about:3
-  };
-
-  buttons[map[id]].classList.add("active");
-
-  if(id === "voting") renderNomination();
+function openPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+const map={home:0,voting:1,results:2,about:3};
+document.querySelectorAll(".bottom-nav button")[map[id]].classList.add("active");
+if(id==="voting")renderNomination();
 }
 
-// RENDER
+async function loadNominations(){
+const title=document.getElementById("nomTitle");
+title.textContent="Загружаем номинации...";
+try{
+const {data:noms,error:nomsError}=await db
+.from("nominations")
+.select("id,title,description,sort_order,is_active")
+.eq("is_active",true)
+.order("sort_order",{ascending:true});
+if(nomsError)throw nomsError;
 
-function renderNomination() {
+const {data:candidates,error:candidatesError}=await db
+.from("candidates")
+.select("id,nomination_id,name,sort_order,is_active")
+.eq("is_active",true)
+.order("sort_order",{ascending:true});
+if(candidatesError)throw candidatesError;
 
-  const nom = nominations[current];
+nominations=(noms||[]).map(n=>({
+id:n.id,
+title:n.title,
+candidates:(candidates||[]).filter(c=>c.nomination_id===n.id)
+})).filter(n=>n.candidates.length>0);
 
-  document.getElementById("counter").textContent =
-    `${current+1} / ${nominations.length}`;
-
-  document.getElementById("nomNumber").textContent =
-    `NOMINATION ${String(current+1).padStart(2,"0")}`;
-
-  document.getElementById("nomTitle").textContent = nom.title;
-
-  document.getElementById("progressFill").style.width =
-    `${((current+1)/nominations.length)*100}%`;
-
-  document.getElementById("progressText").textContent =
-    `${Object.keys(selections).length} выбрано`;
-
-  const list = document.getElementById("candidates");
-
-  list.innerHTML = "";
-
-  nom.candidates.forEach(candidate => {
-
-    const button = document.createElement("button");
-
-    button.className = "candidate";
-
-    if(selections[current] === candidate){
-      button.classList.add("selected");
-    }
-
-    button.innerHTML = `
-      <span></span>
-      <span class="check">✓</span>
-    `;
-
-    button.querySelector("span:first-child").textContent = candidate;
-
-    button.onclick = () => selectCandidate(candidate);
-
-    list.appendChild(button);
-
-  });
-
-  document.getElementById("prevBtn").disabled = current === 0;
-
-  document.getElementById("nextBtn").disabled =
-    current === nominations.length-1;
-
-  document.getElementById("confirmBtn").disabled =
-    !selections[current] || submitted.has(current);
-
-  document.getElementById("confirmBtn").textContent =
-    submitted.has(current)
-      ? "ГОЛОС ПОДТВЕРЖДЁН"
-      : "ПОДТВЕРДИТЬ ГОЛОС";
-
-  document.getElementById("voteStatus").textContent = "";
-
+if(!nominations.length){
+title.textContent="Пока нет доступных номинаций";
+document.getElementById("voteStatus").textContent="Проверь, что в таблицах nominations и candidates есть активные записи.";
+document.getElementById("voteStatus").className="status error";
+document.getElementById("confirmBtn").disabled=true;
+return;
 }
-
-// SELECT
-
-function selectCandidate(candidate) {
-
-  if(submitted.has(current)) return;
-
-  selections[current] = candidate;
-
-  renderNomination();
-
-}
-
-// NAVIGATION
-
-function changeNomination(direction) {
-
-  const next = current + direction;
-
-  if(next < 0 || next >= nominations.length) return;
-
-  current = next;
-
-  renderNomination();
-
-}
-
-// SUBMIT
-
-async function submitVote() {
-
-  const status = document.getElementById("voteStatus");
-
-  if(!telegramUser) {
-    status.textContent =
-      "Открой мини-приложение через Telegram.";
-
-    status.className = "status error";
-
-    return;
-  }
-
-  if(!selections[current]) return;
-
-  if(submitted.has(current)) return;
-
-  const button = document.getElementById("confirmBtn");
-
-  button.disabled = true;
-
-  status.textContent = "Отправка голоса...";
-  status.className = "status";
-
-  try {
-
-    const { error } = await db
-      .from("votes")
-      .insert({
-        nomination_index: current,
-        candidate: selections[current],
-        telegram_user_id: String(telegramUser.id)
-      });
-
-    if(error) throw error;
-
-    submitted.add(current);
-
-    status.textContent = "Голос успешно принят!";
-    status.className = "status success";
-
-    renderNomination();
-
-    document.getElementById("voteStatus").textContent =
-      "Голос успешно принят!";
-
-    document.getElementById("voteStatus").className =
-      "status success";
-
-  } catch(error) {
-
-    console.error(error);
-
-    status.textContent =
-      "Ошибка отправки. Возможно, ты уже голосовал.";
-
-    status.className = "status error";
-
-    button.disabled = false;
-
-  }
-
-}
-
-// SWIPE
-
-let touchStartX = 0;
-
-const card = document.getElementById("nominationCard");
-
-card.addEventListener("touchstart", e => {
-  touchStartX = e.changedTouches[0].screenX;
-},{passive:true});
-
-card.addEventListener("touchend", e => {
-
-  const diff = e.changedTouches[0].screenX - touchStartX;
-
-  if(Math.abs(diff) < 70) return;
-
-  if(diff < 0) changeNomination(1);
-  else changeNomination(-1);
-
-},{passive:true});
-
-// INIT
-
 renderNomination();
+}catch(error){
+console.error(error);
+title.textContent="Не удалось загрузить номинации";
+document.getElementById("voteStatus").textContent="Ошибка загрузки из Supabase: "+(error.message||"неизвестная ошибка");
+document.getElementById("voteStatus").className="status error";
+}
+}
 
+function renderNomination(){
+if(!nominations.length)return;
+const nom=nominations[current];
+document.getElementById("counter").textContent=`${current+1} / ${nominations.length}`;
+document.getElementById("nomNumber").textContent=`NOMINATION ${String(current+1).padStart(2,"0")}`;
+document.getElementById("nomTitle").textContent=nom.title;
+document.getElementById("progressFill").style.width=`${((current+1)/nominations.length)*100}%`;
+document.getElementById("progressText").textContent=`${Object.keys(selections).length} выбрано`;
+const list=document.getElementById("candidates");
+list.innerHTML="";
+nom.candidates.forEach(candidate=>{
+const button=document.createElement("button");
+button.className="candidate"+(selections[nom.id]===candidate.id?" selected":"");
+const name=document.createElement("span");
+name.textContent=candidate.name;
+const check=document.createElement("span");
+check.className="check";
+check.textContent="✓";
+button.append(name,check);
+button.disabled=submitted.has(nom.id);
+button.onclick=()=>selectCandidate(candidate.id);
+list.appendChild(button);
+});
+document.getElementById("prevBtn").disabled=current===0;
+document.getElementById("nextBtn").disabled=current===nominations.length-1;
+document.getElementById("confirmBtn").disabled=!selections[nom.id]||submitted.has(nom.id)||loading;
+document.getElementById("confirmBtn").textContent=submitted.has(nom.id)?"ГОЛОС ПОДТВЕРЖДЁН":"ПОДТВЕРДИТЬ ГОЛОС";
+document.getElementById("voteStatus").textContent="";
+document.getElementById("voteStatus").className="status";
+}
+
+function selectCandidate(candidateId){
+const nom=nominations[current];
+if(submitted.has(nom.id)||loading)return;
+selections[nom.id]=candidateId;
+renderNomination();
+}
+
+function changeNomination(direction){
+const next=current+direction;
+if(next<0||next>=nominations.length)return;
+current=next;
+renderNomination();
+}
+
+async function submitVote(){
+const status=document.getElementById("voteStatus");
+if(!nominations.length||loading)return;
+const nom=nominations[current];
+const candidateId=selections[nom.id];
+if(!candidateId||submitted.has(nom.id))return;
+
+let voterHash=localStorage.getItem("cf_awards_voter_id");
+if(!voterHash){
+voterHash=crypto.randomUUID();
+localStorage.setItem("cf_awards_voter_id",voterHash);
+}
+
+loading=true;
+const button=document.getElementById("confirmBtn");
+button.disabled=true;
+status.textContent="Отправка голоса...";
+status.className="status";
+
+try{
+const {data:existing,error:checkError}=await db
+.from("vote_registry")
+.select("id")
+.eq("nomination_id",nom.id)
+.eq("voter_hash",voterHash)
+.maybeSingle();
+if(checkError)throw checkError;
+if(existing)throw new Error("Ты уже голосовал в этой номинации.");
+
+const {error:voteError}=await db.from("votes").insert({
+nomination_id:nom.id,
+candidate_id:candidateId
+});
+if(voteError)throw voteError;
+
+const {error:registryError}=await db.from("vote_registry").insert({
+nomination_id:nom.id,
+voter_hash:voterHash
+});
+if(registryError)throw new Error("Голос записан, но не удалось записать отметку о голосовании. Нужна проверка базы данных.");
+
+submitted.add(nom.id);
+status.textContent="Голос успешно принят!";
+status.className="status success";
+renderNomination();
+status.textContent="Голос успешно принят!";
+status.className="status success";
+}catch(error){
+console.error(error);
+status.textContent=error.message||"Ошибка отправки голоса. Проверь настройки Supabase.";
+status.className="status error";
+button.disabled=false;
+}finally{
+loading=false;
+if(!submitted.has(nom.id)&&selections[nom.id])button.disabled=false;
+}
+}
+
+let touchStartX=0;
+const card=document.getElementById("nominationCard");
+card.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].screenX;},{passive:true});
+card.addEventListener("touchend",e=>{
+const diff=e.changedTouches[0].screenX-touchStartX;
+if(Math.abs(diff)<70)return;
+changeNomination(diff<0?1:-1);
+},{passive:true});
+
+loadNominations();
 </script>
-
 </body>
 </html>
