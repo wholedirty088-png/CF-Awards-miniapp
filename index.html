@@ -70,7 +70,14 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 <section class="page" id="voting">
 <div class="progress-info"><span id="counter">Загрузка...</span><span id="progressText">0 выбрано</span></div>
-<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div> 
+  <div class="card" id="voteCompletion" style="display:none;margin-bottom:20px">
+  <div class="nomination-title" id="completionTitle"></div>
+  <p id="completionText" style="color:#aab1bc;line-height:1.6"></p>
+  <button class="main-button" id="continueVotingBtn" onclick="continueVoting()">
+    ПРОДОЛЖИТЬ ГОЛОСОВАНИЕ
+  </button>
+  </div>
 <div class="card" id="nominationCard">
 <div class="nomination-number" id="nomNumber"></div>
 <div class="nomination-title" id="nomTitle">Загружаем номинации...</div>
