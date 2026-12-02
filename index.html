@@ -343,11 +343,26 @@ const {data:existing,error:checkError}=await db
 if(checkError)throw checkError;
 if(existing)throw new Error("Ты уже голосовал в этой номинации.");
 
-const {error:voteError}=await db.from("votes").insert({
-nomination_id:nom.id,
-candidate_id:candidateId
-});
-if(voteError)throw voteError;
+const {data:voteData,error:voteError}=await db
+.from("votes")
+.insert({
+  nomination_id:nom.id,
+  candidate_id:candidateId
+})
+.select();
+
+if(voteError){
+  console.error("VOTE ERROR:", voteError);
+  throw new Error(
+    "Ошибка голосования:\n" +
+    "Code: " + voteError.code + "\n" +
+    "Message: " + voteError.message + "\n" +
+    "Details: " + voteError.details + "\n" +
+    "Hint: " + voteError.hint
+  );
+}
+
+console.log("VOTE SUCCESS:", voteData);
 
 const {error:registryError}=await db.from("vote_registry").insert({
 nomination_id:nom.id,
