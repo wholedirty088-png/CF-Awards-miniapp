@@ -40,13 +40,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bottom-nav button.active{color:#f59e0b}
 .page{display:none}.page.active{display:block}
 .notice,.status{color:#aab1bc;font-size:13px;text-align:center;line-height:1.5;margin-top:15px}
+.secondary-button{background:#272c35;color:#fff;border:1px solid #3b424d;border-radius:12px;padding:14px;width:100%;margin-top:12px}
 .status{margin-top:12px}.success{color:#55c98b}.error{color:#ff6b6b}
 @media(max-width:380px){.hero h1{font-size:32px}.nomination-title{font-size:25px}.app{padding:15px}}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="header"><div class="logo">CF <span>AWARDS</span></div><div class="badge">2026</div></header>
+<header class="header">
+<div class="logo">CF <span>AWARDS</span></div>
+<div style="display:flex;align-items:center;gap:8px">
+<button id="accountBtn" class="badge" style="border:1px solid #3b424d;cursor:pointer" onclick="openAdminAccess()">Войти</button>
+<div class="badge">2026</div>
+</div>
+</header>
 
 <section class="page active" id="home">
 <div class="hero">
@@ -85,6 +92,30 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section class="page" id="about">
 <div class="hero"><h1>О <span>AWARDS</span></h1><p>CF AWARDS — ежегодная премия сообщества CounterFlame. Участники сообщества выбирают лучших представителей, события и проекты года.</p></div>
 </section>
+
+<section class="page" id="adminAccess">
+<div class="hero">
+<h1>АДМИН-<span>ДОСТУП</span></h1>
+<p>Войди в аккаунт Supabase, которому выданы права администратора.</p>
+<label for="adminEmail" style="display:block;margin:16px 0 7px;color:#aab1bc">Электронная почта</label>
+<input id="adminEmail" type="email" autocomplete="username" placeholder="Email аккаунта" style="width:100%;padding:14px;border-radius:10px;border:1px solid #3b424d;background:#272c35;color:white">
+<label for="adminPassword" style="display:block;margin:16px 0 7px;color:#aab1bc">Пароль</label>
+<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Пароль" style="width:100%;padding:14px;border-radius:10px;border:1px solid #3b424d;background:#272c35;color:white">
+<button class="main-button" id="adminLoginBtn" onclick="adminLogin()">ВОЙТИ</button>
+<button class="secondary-button" onclick="openPage('home')">Назад</button>
+<div class="status" id="adminAccessStatus"></div>
+</div>
+</section>
+
+<section class="page" id="admin">
+<div class="hero">
+<h1>ПАНЕЛЬ <span>АДМИНИСТРАТОРА</span></h1>
+<p id="adminIdentity">Проверка доступа...</p>
+<p>Доступ администратора подтверждён.</p>
+<button class="main-button" onclick="adminLogout()">ВЫЙТИ ИЗ АККАУНТА</button>
+<button class="secondary-button" onclick="openPage('home')">На главную</button>
+</div>
+</section>
 </div>
 
 <nav class="bottom-nav">
@@ -98,6 +129,90 @@ button:disabled{opacity:.45;cursor:not-allowed}
 const SUPABASE_URL = "https://opadocyyvevdfyxjautx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Sd17Tig1trtbx-mA9_GALg_JQcVS3AF";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let isAdmin = false;
+let currentAdminEmail = null;
+
+async function refreshAdminState(){
+  const { data: { session } } = await db.auth.getSession();
+  isAdmin = false;
+  currentAdminEmail = session?.user?.email || null;
+
+  if(session?.user){
+    const { data, error } = await db.rpc("is_admin");
+    if(!error && data === true) isAdmin = true;
+  }
+
+  const accountBtn = document.getElementById("accountBtn");
+  if(accountBtn){
+    accountBtn.textContent = isAdmin ? "Админ" : "Войти";
+    accountBtn.onclick = isAdmin
+      ? () => openPage("admin")
+      : () => openAdminAccess();
+  }
+
+  if(isAdmin){
+    document.getElementById("adminIdentity").textContent =
+      "Выполнен вход: " + (currentAdminEmail || "аккаунт Supabase");
+  }
+}
+
+function openAdminAccess(){
+  if(isAdmin){
+    openPage("admin");
+    return;
+  }
+  openPage("adminAccess");
+}
+
+async function adminLogin(){
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const status = document.getElementById("adminAccessStatus");
+  const button = document.getElementById("adminLoginBtn");
+
+  if(!email || !password){
+    status.textContent = "Введи email и пароль.";
+    status.className = "status error";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Проверяем аккаунт...";
+  status.className = "status";
+
+  try{
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+
+    await refreshAdminState();
+
+    if(!isAdmin){
+      await db.auth.signOut();
+      await refreshAdminState();
+      throw new Error("У этого аккаунта нет прав администратора.");
+    }
+
+    document.getElementById("adminPassword").value = "";
+    status.textContent = "";
+    openPage("admin");
+  }catch(error){
+    status.textContent = error.message || "Не удалось выполнить вход.";
+    status.className = "status error";
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function adminLogout(){
+  await db.auth.signOut();
+  await refreshAdminState();
+  openPage("home");
+}
+
+db.auth.onAuthStateChange(() => {
+  setTimeout(refreshAdminState, 0);
+});
 
 let nominations=[];
 let current=0;
@@ -267,6 +382,7 @@ changeNomination(diff<0?1:-1);
 },{passive:true});
 
 loadNominations();
+refreshAdminState();
 </script>
 </body>
 </html>
