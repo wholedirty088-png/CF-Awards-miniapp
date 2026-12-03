@@ -30,7 +30,7 @@ button{cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .app{max-width:1080px;margin:auto;padding:25px 24px 110px}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:42px;padding:10px 0;border-bottom:1px solid rgba(233,173,69,.12)}
 .brand{font-weight:900;font-size:23px;letter-spacing:1px}
 .brand span{color:var(--gold)}
 .year{font-family:Oswald,sans-serif;color:var(--gold);border:1px solid #6c5029;padding:7px 13px;letter-spacing:2px}
@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
  line-height:.98;letter-spacing:-2px;margin:20px 0;
 }
 .hero h1 .counter{display:block;font-size:.48em;letter-spacing:5px;color:#fff}
-.hero h1 .awards{display:block;color:var(--gold2)}
+.hero h1 .awards{display:block;color:var(--gold2);text-shadow:0 0 35px rgba(233,173,69,.18)}
 .hero h1 .year-title{display:block;font-size:.65em;letter-spacing:9px}
 .hero p{max-width:540px;color:#b8bbc2;line-height:1.8}
 .button{
@@ -90,7 +90,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
  border:1px solid var(--line);padding:24px;min-height:150px;
  transition:.25s;cursor:pointer;text-align:left;color:#fff;width:100%;
 }
-.nom-card:hover{border-color:#9c7137;transform:translateY(-3px)}
+.nom-card{position:relative;overflow:hidden;border-radius:12px;
+background:linear-gradient(145deg,rgba(37,34,28,.98),rgba(15,18,24,.98));
+box-shadow:0 12px 35px rgba(0,0,0,.22)}
+.nom-card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+background:linear-gradient(115deg,transparent 15%,rgba(255,215,137,.12),transparent 75%);
+transform:translateX(-35%);transition:opacity .3s,transform .6s}
+.nom-card:hover{border-color:#c18a3d;transform:translateY(-6px);
+box-shadow:0 18px 42px rgba(0,0,0,.38),0 0 24px rgba(233,173,69,.08)}
+.nom-card:hover:before{opacity:1;transform:translateX(20%)}
+.nom-card .num{display:inline-block;padding:6px 9px;border:1px solid rgba(233,173,69,.25);
+border-radius:4px;background:rgba(233,173,69,.06)}
+.nom-card h3{font-family:Oswald,sans-serif;font-size:23px;letter-spacing:.3px}
+.nom-card p{letter-spacing:1px;text-transform:uppercase}
 .nom-card .num{font-family:Oswald,sans-serif;color:var(--gold);font-size:13px;letter-spacing:3px}
 .nom-card h3{font-size:19px;margin:15px 0 8px}
 .nom-card p{font-size:12px;color:var(--muted);margin:0}
@@ -111,6 +123,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .candidate.selected{border-color:var(--gold);background:#342a1b;color:var(--gold2)}
 .candidate .check{opacity:0;color:var(--gold);font-size:20px}
 .candidate.selected .check{opacity:1}
+.candidate{position:relative;overflow:hidden;border-radius:10px;min-height:92px;
+padding:18px 20px 18px 24px;background:linear-gradient(130deg,#242832,#171a20);
+box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.candidate:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+background:linear-gradient(180deg,var(--gold2),#9c6728);opacity:.55}
+.candidate:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 25px rgba(0,0,0,.28)}
+.candidate .candidate-name{font-weight:900;font-size:15px;letter-spacing:.2px}
+.candidate .candidate-sub{display:block;color:#9297a3;font-size:10px;letter-spacing:2px;margin-top:5px}
+.candidate .check{font-size:23px;transition:opacity .2s,transform .2s}
+.candidate.selected{box-shadow:0 0 0 1px rgba(233,173,69,.15),0 12px 28px rgba(0,0,0,.25)}
 .vote-actions{display:flex;gap:12px;margin-top:18px}
 .vote-actions .button{flex:1}
 .status{font-size:13px;line-height:1.6;margin-top:15px;color:var(--muted)}
@@ -138,6 +160,23 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .auth-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold2);font-size:12px;font-weight:800}
 .auth-logout{padding:9px 11px;font-size:11px;white-space:nowrap}
 .hidden{display:none!important}
+body:before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;
+background:conic-gradient(from 180deg at 50% 50%,transparent 0 28%,rgba(233,173,69,.035) 35%,transparent 43% 68%,rgba(233,173,69,.025) 76%,transparent 84%);
+animation:ambient 28s linear infinite}
+@keyframes ambient{to{transform:rotate(360deg)}}
+.hero{border-radius:16px;box-shadow:0 22px 65px rgba(0,0,0,.32)}
+.hero:after{animation:lightSweep 8s ease-in-out infinite}
+@keyframes lightSweep{0%,100%{opacity:.35;transform:translateX(-8%)}50%{opacity:1;transform:translateX(8%)}}
+.panel,.stat{border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.button{border-radius:7px}
+.bottom-nav{border-radius:16px 16px 0 0}
+.page.active{animation:pageEnter .48s cubic-bezier(.2,.7,.2,1)}
+@keyframes pageEnter{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.nom-card{animation:cardEnter .45s both}
+.nom-card:nth-child(2){animation-delay:.04s}.nom-card:nth-child(3){animation-delay:.08s}
+.nom-card:nth-child(4){animation-delay:.12s}.nom-card:nth-child(5){animation-delay:.16s}
+@keyframes cardEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.candidate{animation:cardEnter .3s both}
 .footer{text-align:center;color:#646a75;font-size:11px;margin-top:55px;letter-spacing:2px}
 @media(max-width:650px){
  .app{padding:17px 15px 105px}
@@ -286,7 +325,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
  <button onclick="openPage('nominations')"><span class="nav-icon">◇</span>Номинации</button>
  <button onclick="openPage('voting')"><span class="nav-icon">✦</span>Голосование</button>
  <button onclick="openPage('results')"><span class="nav-icon">♛</span>Итоги</button>
- <button onclick="openPage('admin')"><span class="nav-icon">⚙</span>Админ</button>
+ <button id="adminNav" class="hidden" onclick="openPage('admin')"><span class="nav-icon">⚙</span>Админ</button>
 </nav>
 
 <script>
@@ -346,6 +385,8 @@ function restoreProgress(){
 }
 
 function openPage(id){
+ if(!currentUser){location.href='login.html';return;}
+ if(id==='admin'&&!adminUser)return;
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
@@ -459,6 +500,7 @@ function changeNomination(direction){
 function isVotingClosed(){return Date.now()>=PUBLISH_AT.getTime();}
 
 async function submitVote(){
+ if(!currentUser){location.href='login.html';return;}
  if(loading||!nominations.length||isVotingClosed())return;
  const nom=nominations[current],candidateId=selections[nom.id];
  if(!candidateId||submitted.has(String(nom.id)))return;
@@ -544,42 +586,39 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);
 
+let currentUser=null;
+
+async function refreshAdminAccess(user){
+ const nav=$("adminNav");
+ if(nav)nav.classList.add("hidden");
+ adminUser=null;
+ if(!user||user.id!==ADMIN_UID)return false;
+ try{
+  const {data,error}=await db.rpc("is_admin");
+  if(error)throw error;
+  if(data!==true)return false;
+  adminUser=user;
+  if(nav)nav.classList.remove("hidden");
+  return true;
+ }catch(error){
+  console.error("Не удалось проверить права администратора:",error);
+  return false;
+ }
+}
+
 async function checkAdminSession(){
- const {data:{session}}=await db.auth.getSession();
- if(!session){$("adminLogin").classList.remove("hidden");$("adminDashboard").classList.add("hidden");return;}
- await verifyAdmin(session.user);
-}
-
-async function verifyAdmin(user){
- if(!user||user.id!==ADMIN_UID){
-  await db.auth.signOut();
-  $("adminLogin").classList.remove("hidden");$("adminDashboard").classList.add("hidden");
-  setStatus("adminLoginStatus","Этот аккаунт не является администратором.","error");
-  return false;
- }
- const {data,isError}=await db.rpc("is_admin");
- if(isError||data!==true){
-  $("adminLogin").classList.remove("hidden");$("adminDashboard").classList.add("hidden");
-  setStatus("adminLoginStatus","Не удалось подтвердить права администратора.","error");
-  return false;
- }
- adminUser=user;
- $("adminLogin").classList.add("hidden");$("adminDashboard").classList.remove("hidden");
- loadAdminStats();return true;
-}
-
-async function adminLogin(event){
- event.preventDefault();
- setStatus("adminLoginStatus","Проверяем учётную запись...");
- const email=$("adminEmail").value,password=$("adminPassword").value;
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){setStatus("adminLoginStatus",error.message,"error");return;}
- await verifyAdmin(data.user);
+ const allowed=await refreshAdminAccess(currentUser);
+ $("adminDashboard").classList.toggle("hidden",!allowed);
+ $("adminDenied").classList.toggle("hidden",allowed);
+ if(allowed)loadAdminStats();
 }
 
 async function adminLogout(){
- await db.auth.signOut();adminUser=null;
- $("adminDashboard").classList.add("hidden");$("adminLogin").classList.remove("hidden");
+ adminUser=null;
+ $("adminNav").classList.add("hidden");
+ $("adminDashboard").classList.add("hidden");
+ $("adminDenied").classList.remove("hidden");
+ openPage("home");
 }
 
 async function loadAdminStats(){
@@ -600,10 +639,10 @@ async function loadAdminStats(){
 }
 
 async function loadAdminNominations(){
+ if(!adminUser)return;
  const box=$("adminContent");box.textContent="Загружаем номинации...";
  try{
-  const {data,error}=await db.from("nominations")
-   .select("id,title,is_active,sort_order").order("sort_order");
+  const {data,error}=await db.from("nominations").select("id,title,is_active,sort_order").order("sort_order");
   if(error)throw error;
   box.innerHTML="";
   (data||[]).forEach(n=>{
@@ -616,14 +655,13 @@ async function loadAdminNominations(){
 }
 
 async function loadAdminVotes(){
+ if(!adminUser)return;
  const box=$("adminContent");box.textContent="Загружаем голоса...";
  try{
   const {data,error}=await db.from("votes").select("nomination_id,candidate_id");
   if(error)throw error;
   const counts={};
-  (data||[]).forEach(v=>{
-   const key=String(v.candidate_id);counts[key]=(counts[key]||0)+1;
-  });
+  (data||[]).forEach(v=>{const key=String(v.candidate_id);counts[key]=(counts[key]||0)+1;});
   box.innerHTML="";
   nominations.forEach(n=>{
    const heading=document.createElement("h3");heading.textContent=n.title;box.appendChild(heading);
@@ -644,7 +682,7 @@ function renderAuthArea(user){
   const email=esc(user.email||"Аккаунт Google");
   area.innerHTML=`<span class="auth-email" title="${email}">${email}</span><button class="button dark auth-logout" onclick="signOutUser()">ВЫЙТИ</button>`;
  }else{
-  area.innerHTML=`<button class="button outline auth-button" onclick="location.href='login.html'">ВОЙТИ</button>`;
+  area.innerHTML=`<button class="button outline auth-button" onclick="location.href='login.html'">ВОЙТИ ЧЕРЕЗ GOOGLE</button>`;
  }
 }
 
@@ -653,22 +691,45 @@ async function signOutUser(){
  if(button)button.disabled=true;
  const {error}=await db.auth.signOut();
  if(error){console.error(error);alert('Не удалось выйти: '+error.message);if(button)button.disabled=false;return;}
- renderAuthArea(null);
+ currentUser=null;adminUser=null;
+ location.href="login.html";
 }
 
 async function initAuthUI(){
  const {data,error}=await db.auth.getSession();
- if(error)console.warn('Не удалось проверить сессию:',error.message);
- renderAuthArea(data?.session?.user||null);
+ if(error)console.warn("Не удалось проверить сессию:",error.message);
+ const user=data?.session?.user||null;
+ if(!user){
+  renderAuthArea(null);
+  location.replace("login.html");
+  return false;
+ }
+ currentUser=user;
+ renderAuthArea(user);
+ await refreshAdminAccess(user);
+ return true;
 }
 
 db.auth.onAuthStateChange((_event,session)=>{
- if(!session){adminUser=null;}
- renderAuthArea(session?.user||null);
+ const user=session?.user||null;
+ currentUser=user;
+ renderAuthArea(user);
+ if(!user){
+  adminUser=null;
+  $("adminNav")?.classList.add("hidden");
+  if(!location.pathname.endsWith("/login.html"))location.replace("login.html");
+ }else{
+  setTimeout(()=>refreshAdminAccess(user),0);
+ }
 });
 
-initAuthUI();
-loadNominations();
+(async function startApp(){
+ const authenticated=await initAuthUI();
+ if(!authenticated)return;
+ restoreProgress();
+ await loadNominations();
+})();
+
 </script>
 </body>
 </html>
