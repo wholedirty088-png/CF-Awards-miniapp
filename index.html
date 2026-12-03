@@ -132,12 +132,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .bottom-nav button{flex:1;max-width:180px;background:none;border:0;color:#888e99;padding:10px 4px;font-size:11px}
 .bottom-nav button.active{color:var(--gold2)}
 .bottom-nav .nav-icon{display:block;font-size:18px;margin-bottom:4px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.auth-area{display:flex;align-items:center;gap:9px;min-width:0}
+.auth-button{padding:10px 15px;font-size:12px;white-space:nowrap}
+.auth-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold2);font-size:12px;font-weight:800}
+.auth-logout{padding:9px 11px;font-size:11px;white-space:nowrap}
 .hidden{display:none!important}
 .footer{text-align:center;color:#646a75;font-size:11px;margin-top:55px;letter-spacing:2px}
 @media(max-width:650px){
  .app{padding:17px 15px 105px}
  .topbar{margin-bottom:24px}
  .brand{font-size:18px}
+ .topbar-right{gap:7px}
+ .auth-area{gap:5px}
+ .auth-button{padding:9px 10px;font-size:10px}
+ .auth-email{max-width:95px;font-size:10px}
+ .auth-logout{padding:8px;font-size:9px}
  .hero{padding:40px 24px;min-height:330px}
  .hero h1{font-size:clamp(52px,15vw,76px)}
  .stats{grid-template-columns:1fr 1fr}
@@ -158,7 +168,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <div class="app">
 <header class="topbar">
  <div class="brand">COUNTERFLAME <span>AWARDS</span></div>
- <div class="year">2026</div>
+ <div class="topbar-right">
+  <div class="year">2026</div>
+  <div id="authArea" class="auth-area"><button class="button outline auth-button" onclick="location.href='login.html'">ВОЙТИ</button></div>
+ </div>
 </header>
 
 <main>
@@ -619,10 +632,37 @@ async function loadAdminVotes(){
  }catch(e){box.textContent="Ошибка: "+e.message;}
 }
 
+function renderAuthArea(user){
+ const area=$("authArea");
+ if(!area)return;
+ if(user){
+  const email=esc(user.email||"Аккаунт Google");
+  area.innerHTML=`<span class="auth-email" title="${email}">${email}</span><button class="button dark auth-logout" onclick="signOutUser()">ВЫЙТИ</button>`;
+ }else{
+  area.innerHTML=`<button class="button outline auth-button" onclick="location.href='login.html'">ВОЙТИ</button>`;
+ }
+}
+
+async function signOutUser(){
+ const button=document.querySelector('#authArea button');
+ if(button)button.disabled=true;
+ const {error}=await db.auth.signOut();
+ if(error){console.error(error);alert('Не удалось выйти: '+error.message);if(button)button.disabled=false;return;}
+ renderAuthArea(null);
+}
+
+async function initAuthUI(){
+ const {data,error}=await db.auth.getSession();
+ if(error)console.warn('Не удалось проверить сессию:',error.message);
+ renderAuthArea(data?.session?.user||null);
+}
+
 db.auth.onAuthStateChange((_event,session)=>{
  if(!session){adminUser=null;}
+ renderAuthArea(session?.user||null);
 });
 
+initAuthUI();
 loadNominations();
 </script>
 </body>
