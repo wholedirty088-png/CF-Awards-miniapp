@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090a0d">
+<title>Вход · CounterFlame AWARDS 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090a0d;--gold:#e9ad45;--gold2:#ffd789;--muted:#9297a3;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:var(--bg);color:#fff;font-family:Manrope,Arial,sans-serif;background-image:radial-gradient(ellipse at 50% -20%,rgba(190,125,34,.2),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(100,70,25,.08),transparent 40%)}
+.card{width:min(100%,460px);padding:clamp(26px,6vw,48px);background:linear-gradient(145deg,#191b21,#101217);border:1px solid rgba(233,173,69,.3);box-shadow:0 25px 90px rgba(0,0,0,.4);text-align:center;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;width:260px;height:260px;right:-150px;top:-160px;border:1px solid rgba(233,173,69,.2);border-radius:50%;box-shadow:0 0 0 25px rgba(233,173,69,.025),0 0 0 55px rgba(233,173,69,.02);pointer-events:none}
+.brand{position:relative;font-weight:900;letter-spacing:1.5px;font-size:clamp(18px,5vw,24px)}.brand span{color:var(--gold)}.year{font-family:Oswald,sans-serif;letter-spacing:5px;color:var(--gold2);margin-top:5px;font-size:20px}
+.line{height:1px;background:linear-gradient(90deg,transparent,#8e672f,transparent);margin:28px 0}.eyebrow{font-size:10px;letter-spacing:4px;color:var(--gold);font-weight:900}.heading{font-family:Oswald,sans-serif;font-size:36px;margin:12px 0 8px}.sub{color:#a7abb4;font-size:13px;line-height:1.7;margin:0 0 27px}
+.google{width:100%;border:0;background:#fff;color:#202124;padding:15px 18px;display:flex;align-items:center;justify-content:center;gap:12px;font:800 14px Manrope,Arial,sans-serif;cursor:pointer;transition:.2s}.google:hover{transform:translateY(-2px);filter:brightness(.96)}.google:disabled{opacity:.6;cursor:wait;transform:none}.gmark{font-family:Arial,sans-serif;font-size:22px;font-weight:900;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 25% 48%,#fbbc05 48% 70%,#ea4335 70% 86%,#4285f4 86%);background-clip:text;-webkit-background-clip:text;color:transparent}.status{min-height:22px;margin-top:16px;font-size:12px;line-height:1.6;color:#ff9b9b}.back{display:inline-block;margin-top:22px;color:var(--gold2);font-size:12px;text-decoration:none}.back:hover{text-decoration:underline}.fine{color:#686e79;font-size:10px;margin-top:20px;line-height:1.6}
+@media(max-width:420px){.heading{font-size:31px}.card{padding:28px 22px}}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="brand">COUNTERFLAME <span>AWARDS</span></div>
+ <div class="year">2026</div>
+ <div class="line"></div>
+ <div class="eyebrow">OFFICIAL AUTHORIZATION</div>
+ <h1 class="heading">Добро пожаловать</h1>
+ <p class="sub">Войди через Google, чтобы продолжить на сайте CounterFlame AWARDS.</p>
+ <button class="google" id="googleBtn" type="button" onclick="signInWithGoogle()"><span class="gmark">G</span><span>Продолжить с Google</span></button>
+ <div class="status" id="status" role="status" aria-live="polite"></div>
+ <a class="back" href="./">← Вернуться на главную</a>
+ <div class="fine">Защищённая авторизация через Google и Supabase</div>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL="https://opadocyyvevdfyxjautx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Sd17Tig1trtbx-mA9_GALg_JQcVS3AF";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const statusEl=document.getElementById("status");
+const googleBtn=document.getElementById("googleBtn");
+async function signInWithGoogle(){
+ googleBtn.disabled=true;statusEl.textContent="Перенаправляем в Google...";
+ const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+"/"}});
+ if(error){statusEl.textContent="Не удалось начать вход: "+error.message;googleBtn.disabled=false;}
+}
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){statusEl.textContent="Не удалось проверить авторизацию: "+error.message;return;}
+ if(data.session){window.location.replace("./");}
+})();
+</script>
+</body>
+</html>
