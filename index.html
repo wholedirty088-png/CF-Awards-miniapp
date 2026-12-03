@@ -462,11 +462,13 @@ async function submitVote(){
  if(loading||!nominations.length||isVotingClosed())return;
  const nom=nominations[current],candidateId=selections[nom.id];
  if(!candidateId||submitted.has(String(nom.id)))return;
- loading=true;renderNomination();
+ let submissionError="";
+ loading=true;
+ renderNomination();
  setStatus("voteStatus","Отправляем голос...");
  try{
   const hash=getVoterHash();
-  /* RPC должна атомарно вставить votes и vote_registry */
+  /* RPC атомарно вставляет votes и vote_registry */
   const {data,error}=await db.rpc("submit_vote",{
    p_nomination_id:nom.id,
    p_candidate_id:candidateId,
@@ -477,13 +479,16 @@ async function submitVote(){
   submitted.add(String(nom.id));
   saveProgress();
   renderNominationGrid();
-  renderNomination();
-  setStatus("voteStatus","Твой голос успешно принят!","success");
  }catch(error){
-  console.error(error);
-  setStatus("voteStatus",error.message||"Не удалось отправить голос.","error");
- }finally{
-  loading=false;renderNomination();
+  console.error("Ошибка отправки голоса:",error);
+  submissionError=error?.message||error?.details||"Не удалось отправить голос. Проверь подключение и настройки Supabase.";
+ }
+ loading=false;
+ renderNomination();
+ if(submissionError){
+  setStatus("voteStatus","Ошибка отправки: "+submissionError,"error");
+ }else if(submitted.has(String(nom.id))){
+  setStatus("voteStatus","Твой голос успешно принят!","success");
  }
 }
 
